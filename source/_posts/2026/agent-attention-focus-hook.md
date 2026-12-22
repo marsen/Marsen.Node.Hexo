@@ -1,5 +1,5 @@
 ---
-title: "[實作筆記] AI agent 用 Hook 保持注意力"
+title: "[實作筆記] 用 Hook 保護我的注意力：不讓 Agents 打斷我的思緒"
 date: 2026/12/18 12:51:19
 tags:
   - 實作筆記
