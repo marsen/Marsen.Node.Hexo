@@ -1,5 +1,5 @@
 ---
-title: "[實作筆記] AI agent 一直回報打斷思路：注意力才是瓶頸，用 hook 保護它"
+title: "[實作筆記] AI agent 用 Hook 保持注意力"
 date: 2026/12/18 12:51:19
 tags:
   - 實作筆記
@@ -7,8 +7,21 @@ tags:
 
 ## 前情提要
 
-我讓 AI 團隊（一堆子代理）幫忙分析工作，結果我正在想一件事，分析結果一份接一份回來，還順便丟兩個新決定給我。
-不是 AI 做錯，是我的注意力被切碎了。這篇記錄我怎麼找解法，最後用一個 hook 加狀態列處理掉。
+我使用 AI 開發一陣子了，最常使用的模式是團隊代理模式。
+
+但老實說目前的 AI 在思考的品質上，仍有很多細節我無法對齊。
+
+所以我會花比較時間討論需求。
+
+我由來主導分析工作，AI 比較像是一個引導者，我們在作腦力激盪，他幫我收集資料，與我辨論，我下決策。
+
+同時間團隊的子代理也在忙它們的任務，由於我有設定一些邊界(資安、金錢、底層大原則時…)，
+
+當他們遇到這些邊界的時候，需要詢問我的意見。
+
+但是對我來說，我的注意力會被切碎。
+
+這篇記錄我的解法，最後用一個 hook 加狀態列處理掉。
 
 ## 先說結論
 
@@ -19,7 +32,7 @@ tags:
 
 ## 主流工具在解決什麼
 
-我先去找工具，結果發現主流工具（Claude Squad、cmux、Conductor、Superset、Warp）解的是另一個問題：
+先找工具，結果發現主流工具（Claude Squad、cmux、Conductor、Superset、Warp）解的是另一個問題：
 
 | 問題 | 工具怎麼解 |
 | --- | --- |
@@ -33,7 +46,10 @@ tags:
 我的狀況剛好相反，agent 產出比我消化得快，再並行只會更糟。
 
 另外，主流做法是**人當分派者**：你開好幾個 agent，自己切過去看。
-我用的是**上級 agent 分派**：一個主 agent 派子代理，結果全部從同一個窗口回來。窗口不懂得排隊，就會一直打斷。
+
+我用的是**上級 agent 分派**：一個主 agent 派子代理，結果全部從同一個窗口回來。
+
+窗口不懂得排隊，就會一直打斷我。
 
 ## 收件匣類的新工具
 
@@ -43,26 +59,54 @@ tags:
 - [your-attention](https://github.com/elecnix/your-attention)：所有 agent 的問題排成一個佇列，一次一張卡片
 - attnbox、agent-caller：讀 agent 的紀錄，告訴你誰在等你
 
-都還很早期，多半是一個人在維護。我沒有馬上換。
+都還很早期，多半是一個人在維護。
+
+我沒有敢馬上使用。
 
 ## 演講：Your Attention Is the Bottleneck
 
-Zack Proser 在 AI Engineer Europe 2026 的演講 [Your Attention Is the Bottleneck, Not Your Agents](https://www.ai.engineer/talks/so9l_MwS2yg-your-attention-is-bottleneck-not-your-agents) 講的就是這件事。重點是工作方法，不是工具：
+Zack Proser 在 AI Engineer Europe 2026 的演講 [Your Attention Is the Bottleneck, Not Your Agents](https://www.ai.engineer/talks/so9l_MwS2yg-your-attention-is-bottleneck-not-your-agents) 講的就是這件事。
+
+重點是工作方法，不是工具：
 
 1. 過濾後再給人，不看原始訊息流
+
+  → 我沒作，所以總是被打斷
+
 2. 先專注確認方向，然後離開，結果回來再看
+
+  → 單一的工作可以這樣，但是如果我又開始了其他的工作 B，前一個工作 A 的回應，會打斷我的工作 B
+
 3. 結果到你面前前先過三道驗證：程式（lint、test）、行為（agent 自己跑瀏覽器）、需求（另一個 agent 對照需求審）
+
+  → 程式有加測試，網站有作測試(playwright)，有設定 agent 審核
+
+  → 對多工互擾的幫助不大
+
 4. 不委派你還審不了的事
+
+  → 我覺得太理想化，有些事情就是需作作看才能有想法
+
 5. 定期回顧紀錄，把重複的問題做成 skill
+
+  → 同意回顧紀錄，但個人覺得 skill 有時候能力有限
+
 6. 省下的時間不要塞更多工作
 
-另一篇 [Developer as CPU Scheduler](https://agentpatterns.ai/human/attention-management-parallel-agents/) 的說法也很好：只算「有幾件在等你」，不算「有幾個 agent 在跑」。限制同時進行的件數（WIP），比加開 agent 有用。
+  → 思考中，因為省下的時間不用也會流失，所以很難不去用，可能要找別的任務來作(讀書/聽音樂之類的 etc ...)
 
-## 為什麼寫規則沒用
+另一篇 [Developer as CPU Scheduler](https://agentpatterns.ai/human/attention-management-parallel-agents/) 的說法也很好：只算「有幾件在等你」，不算「有幾個 agent 在跑」。
 
-我本來就在記憶裡寫了「不打斷，先記 PBI」。實際上效果很差。
+7. 限制同時進行的件數（WIP），比加開 agent 有用。
+  
+  → 這我也要思考一下，不是新觀念但是實務應用上使用的很少，軟體與工廠的思維有時很難強制執行 WIP
+
+## 嚐試
+
+我在記憶裡寫了「不打斷，先記 PBI」。實際上效果很差。
 
 原因是長對話時，前面的規則會被稀釋，AI 會失憶、跳針，一次又丟三個問題給你。
+
 這不是規則寫得不好，是 AI 的已知弱點。所以不能靠它「記得」，要讓機制強制做到。
 
 ## Hook 是什麼
@@ -72,6 +116,7 @@ Hook 是**事件發生時，工具自動執行的指令**。觸發的是工具�
 最熟悉的例子是 git 的 `pre-commit`：每次 commit 前自動跑 lint，沒過就擋下。
 
 AI 程式工具的 hook 是同一個概念，事件換成「你送出訊息時」、「AI 要執行工具前」、「回完一輪時」。
+
 不只 Claude Code 有，Codex、Gemini CLI、opencode 都有類似機制，只是設定方式不同。
 
 ## 三個做法，可以混用
@@ -84,14 +129,21 @@ AI 程式工具的 hook 是同一個概念，事件換成「你送出訊息時�
 
 這篇先做後兩個。
 
-## token 成本
+看一下效果
 
-hook 塞給 AI 的文字會留在對話裡，後面每一輪都會再算一次。
-所以原則是：
+```bash
+  marsen@marsendeMacBook-Pro-2 ~/Repo/Marsen/Marsen.Learn.English (main) [Opus 5.5] ctx:30% 5h:25% 7d:3%
+  ▶ 交辦中：#385（team-385）、#379 排序評估（eval-379）｜#354 等 #385｜Blog 預覽 4000 開著
+  ⏵⏵ auto mode on · 1 shell · ← 2 agents · ↓ to manage
+```
 
-- **給人看的放狀態列**：狀態列在本機跑，不耗 token
-- **給 AI 看的只塞一行**，而且內容沒變就不塞，最多每 5 則訊息補一次
-- 完整規則本來就在 `CLAUDE.md`，不重複塞
+可以看到在 Claude Code 畫面中多了一個交辦中的區塊，裡面有多筆 PBI，有些是子代理執行中，
+
+有些是已完成，但是他們不會打斷我，直到我說"下一個"才會將下一個任務或是待我決策的事情通知我，
+
+我也可以隨時撇一眼，就能了解概況
+
+
 
 ## 實作
 
@@ -195,12 +247,16 @@ jq -n --arg c "$context" --arg m "$msg" '
 }
 ```
 
-### 踩坑：全形冒號吃掉變數
+## token 成本
 
-一開始我寫 `焦點檔 $focus_file：$focus`，輸出的路徑整個不見，只剩亂碼。
+hook 塞給 AI 的文字會留在對話裡，後面每一輪都會再算一次。
+所以原則是：
 
-sh 把 `$focus_file` 後面緊接的全形冒號位元組也當成變數名稱的一部分，變成一個不存在的變數。
-改成 `${focus_file}：${focus}` 就好了。**中文旁邊的變數一律加大括號**。
+- **給人看的放狀態列**：狀態列在本機跑，不耗 token
+- **給 AI 看的只塞一行**，而且內容沒變就不塞，最多每 5 則訊息補一次
+- 完整規則本來就在 `CLAUDE.md`，不重複寫入
+
+額外花一點小 token，但對我的專注力與工作流程有大大的提昇。
 
 ## 小結
 
