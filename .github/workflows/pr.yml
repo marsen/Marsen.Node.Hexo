@@ -1,0 +1,22 @@
+name: PR
+
+# 合併前先確認 lock 同步、每篇文章都能產出（ci.yml 會推 main，不能在 PR 跑，所以分開）
+on:
+  pull_request:
+    branches: [ "main" ]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    name: Build
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 20 # 跟 hexo-action 的 Docker image 一致
+        cache: npm
+    - run: npm ci
+    - run: npm run build

@@ -30,6 +30,8 @@ jobs:
       run: |
         npm i -g npm-check-updates
         ncu -u
+        # ncu 只改 package.json，lock 要另外更新，否則兩邊不同步、npm ci 會失敗
+        git diff --quiet package.json || npm install --package-lock-only
     - name: Commit & Push changes
       uses: actions-js/push@v1.3
       with:

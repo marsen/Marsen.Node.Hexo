@@ -38,6 +38,10 @@ jobs:
       if: steps.cache.outputs.cache-hit != 'true'
       run: npm i && npm ci
     
+    # 先試建置：有文章 YAML 解析失敗就停下，不部署。跑完清掉產出，不影響後面的 Deploy。
+    - name: Check posts
+      run: npm run build && npx hexo clean
+
     # Deploy hexo blog website.
     - name: Deploy
       id: deploy
