@@ -22,7 +22,7 @@ Gitalk 是純前端套件，設計上就要把 OAuth App 的 `clientSecret` 放�
 - `_config.yml`：刪掉整個 `gitalk` 區塊，不是改成 `enable: false`，否則密鑰還留在設定檔
 - 刪掉 `gitalk.ejs`，`article.ejs` 不再引用。Disqus 和 LikeCoin 維持原樣
 - `tools/build.sh`：建置後檢查網頁，出現 `clientSecret` 的值或載入 Gitalk 就讓建置失敗。PR 和部署都會跑這支腳本，之後不小心加回來會被擋下。只印檔名，不把密鑰印到 CI 紀錄
-- 檢查只看 `clientSecret` 後面接 40 碼十六進位的寫法，文章內文提到 `clientSecret` 這個詞不會誤擋。它不是通用的密鑰掃描
+- 檢查只看 `.html` 檔，只認兩種寫法：`clientSecret` 後面接 40 碼十六進位的值、`<script>` 標籤載入 gitalk。文章內文提到 `clientSecret` 這個詞不會誤擋；其他檔案、其他密鑰不會被抓到，它不是通用的密鑰掃描
 
 不改寫 git 歷史：歷史裡的密鑰靠撤銷失效。
 
@@ -62,11 +62,11 @@ Gitalk 是純前端套件，設計上就要把 OAuth App 的 `clientSecret` 放�
 現在就可以做，不用等合併。
 
 1. GitHub 右上角頭像 → Settings → Developer settings → OAuth Apps，點 Gitalk 用的那個。用 `_config.yml` 的 `clientID` 比對（合併後從 git 歷史找）。頁面上的 Client ID 相同就是它
-2. 看這一頁的 callback URL 和使用者數。只有 Blog 的網址，就代表沒有別的網站共用
+2. 看這一頁的 callback URL 和使用者數。callback URL 是 Blog 的網址才往下做；**是別的網站就先停下，不要刪**，刪了那個網站的登入會壞掉
 3. 有「Revoke all user tokens」就先按它並確認。使用者數變成 0 就算完成（官方文件查不到這個按鈕的說明，以畫面為準）
-4. 左側 Advanced → Delete application → 確認刪除。不用產生新密鑰。OAuth Apps 清單裡沒有它就算完成
+4. 左側 Advanced → Delete application，最後按「Delete this OAuth Application」。不用產生新密鑰。OAuth Apps 清單裡沒有它就算完成
 5. Settings → Applications → Authorized OAuth Apps。清單裡沒有它就算完成
-6. Settings → Security log，看有沒有不認得的活動。沒有就算完成；有的話先改密碼、登出其他裝置
+6. Settings → Security log，看有沒有不認得的活動。Security log 只看得到最近 90 天，更早的查不到。先看 `oauth_access`、`oauth_authorization` 開頭的事件。沒有就算完成；有的話先改密碼、登出其他裝置
 
 第 6 步要看，是因為 Gitalk 要求 `public_repo` 權限（可以寫公開的 repo），預設又透過第三方 proxy 換權杖，權杖可能經過別人的伺服器。
 
