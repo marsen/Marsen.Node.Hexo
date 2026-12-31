@@ -95,8 +95,6 @@ giscus:
 
 # Disqus Comments
 disqus_shortname: marsenlin
-# LikeCoind
-likecoin_id: marsenlin
 
 codepen:
   userId: "thisismygithub"
