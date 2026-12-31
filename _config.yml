@@ -87,14 +87,6 @@ deploy:
 
 # Disqus Comments
 disqus_shortname: marsenlin
-# Git Talk
-gitalk: 
-  enable: true
-  clientID: 386c8c11178846ff9a31
-  clientSecret: 969a7543f3dc518b9e540d1e335df2fcb9c2df57
-  repo: marsen.github.io
-  owner: marsen
-  admin: marsen
 
 codepen:
   userId: "thisismygithub"
