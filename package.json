@@ -3,8 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "build": "tools/build.sh",
-    "test": "node --test tools/migrate-comments/*.test.mjs"
+    "build": "tools/build.sh"
   },
   "hexo": {
     "version": "7.0.0"
@@ -32,7 +31,6 @@
     "ajv-keywords": "^5.2.0",
     "babel-eslint": "^10.1.0",
     "eslint": "^10.17.0",
-    "htmlparser2": "^9.0.0",
     "minimist": "^1.2.8"
   },
   "resolutions": {

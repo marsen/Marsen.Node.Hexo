@@ -10,9 +10,3 @@ yarn.lock
 public
 db.json
 .deploy*/ # 不推送開頭為 .deploy 的目錄
-
-# Disqus 匯出檔有留言者的 email 和 IP，不可以進專案
-marsenlin-*.xml
-*-all.xml
-marsenlin-*.xml.gz
-*-all.xml.gz
