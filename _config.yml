@@ -85,6 +85,14 @@ deploy:
   repository: git@github.com:marsen/marsen.github.io.git
   branche: master
 
+# giscus（GitHub Discussions 留言）。以下都不是密鑰
+# category_id 留空就不顯示 giscus；填了以後，其他欄位也都要有值，否則建置失敗
+giscus:
+  repo: marsen/marsen.github.io
+  repo_id: MDEwOlJlcG9zaXRvcnk1OTY4NDg2Mw==
+  category: Announcements
+  category_id:
+
 # Disqus Comments
 disqus_shortname: marsenlin
 # LikeCoind

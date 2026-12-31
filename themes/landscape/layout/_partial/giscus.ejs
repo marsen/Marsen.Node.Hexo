@@ -1,0 +1,22 @@
+<%
+  // 對應值不含日期：線上用 UTC 建置、本機用台北時區，同一篇的網址日期可能差一天。頁面沒有 slug，用路徑
+  const giscus = config.giscus;
+  const term = post.slug || post.path.replace(/^\//, '');
+-%>
+<section id="giscus-comments">
+  <script src="https://giscus.app/client.js"
+    data-repo="<%= giscus.repo %>"
+    data-repo-id="<%= giscus.repo_id %>"
+    data-category="<%= giscus.category %>"
+    data-category-id="<%= giscus.category_id %>"
+    data-mapping="specific"
+    data-term="<%= term %>"
+    data-strict="1"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="light"
+    data-lang="zh-TW"
+    crossorigin="anonymous"
+    async></script>
+</section>
