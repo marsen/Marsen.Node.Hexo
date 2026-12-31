@@ -80,9 +80,7 @@
 
 ### 和 PR #137（移除 LikeCoin）的衝突
 
-用 `git merge-tree` 實際試合併 `3354b74d`，沒有衝突，合併後建置通過。giscus 自成一段，和 #137 改的行隔開，也沒動 `after-footer.ejs`。
-
-之後 #137 又改動、真的衝突時：留下 giscus 那三行；`<section id="comments">` 那段和 `_config.yml` 的 LikeCoin 兩行照 #137 的版本。
+#137 在 2026-12-31 先合併了，已併入本分支，沒有衝突。giscus 自成一段，和 #137 改的行隔開，也沒動 `after-footer.ejs`。
 
 ### 順序
 
