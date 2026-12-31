@@ -12,6 +12,8 @@
 | AC-6 | 新留言區確認正常、留言搬完後，才移除 Disqus |
 | AC-7 | `npm run build` 通過，Consent Mode 和 CookieYes 不受影響 |
 
+**AC-4 已被取代**：Marsen 在 2027-01-01 看過全部 19 則原文後決定「全搬吧」，所以測試留言也搬，沒有不搬的留言。上表保留工作項的原文。
+
 補充的條件：giscus 設定沒填時不輸出、建置照常；重跑搬移腳本不會重複貼；試跑清單不含 email 和 IP，也不寫入。
 
 ## 內容
@@ -42,26 +44,28 @@
 
 | 來源 | 搬 | 不搬 | 做法 |
 |---|---|---|---|
-| Gitalk | 6 | 1 | Marsen 在網頁把 #84、#102、#136 轉成 Discussion（沒有 API），腳本再補標題和 sha1。作者和日期由 GitHub 保留 |
-| Disqus | 7 | 5 | 腳本貼到對應的討論，第一行寫 `從 Disqus 搬移｜原作者：○○｜日期（台北時間）` |
+| Gitalk | 7 | 0 | Marsen 在網頁把 #4、#84、#102、#136 轉成 Discussion（沒有 API），腳本再補標題和 sha1。作者和日期由 GitHub 保留 |
+| Disqus | 12 | 0 | 腳本貼到對應的討論，第一行寫 `從 Disqus 搬移｜原作者：○○｜日期（台北時間）` |
 
-不搬的 6 則：
+19 則全搬，包含這些原本不搬或要另外決定的：
 
-| 來源 | 作者、日期 | 原文 | 理由 |
+| 來源 | 作者、日期 | 原文 | 搬到 |
 |---|---|---|---|
-| Gitalk #4 | marsen，2021-06-02 | gitalk test | 自己的測試 |
-| Disqus，comfortable_zone | Marsen Lin，2022-01-13 | comments test | 自己的測試 |
-| Disqus，404 頁 | 李禹叡，2022-04-01 | 文章連結點進來來都變 404 | 不屬於任何文章，是已解決的故障回報 |
-| Disqus，404 頁 | Marsen Lin，2022-04-06 | 這裡本來就是 404 的頁面喔 | 同上 |
-| Disqus，404 頁 | 李禹叡，2022-04-06 | 我測試的情況是 到你 blog 首頁隨便點一篇文章都會到 404 那裡 | 同上 |
-| Disqus，404 頁 | Marsen Lin，2022-04-06 | 看起來設定有動到，重新上了一版，瀏覽器可能會有短暫的快取 感謝提醒 | 同上 |
+| Gitalk #4 | marsen，2021-06-02 | gitalk test | `2021/book_tdd_by_example` |
+| Gitalk #102 | marsen，2023-09-02 | 感謝提醒🥇 ，已修正（重複的一則） | `2023/websocket` |
+| Disqus | Marsen Lin，2018-10-12 | 廢到笑 | `2018/docker_error` |
+| Disqus | Marsen Lin，2022-01-13 | comments test | `2022/comfortable_zone` |
+| Disqus，404 頁 | 李禹叡，2022-04-01 | 文章連結點進來來都變 404 | `404.html` |
+| Disqus，404 頁 | Marsen Lin，2022-04-06 | 這裡本來就是 404 的頁面喔 | `404.html`，回覆第一則 |
+| Disqus，404 頁 | 李禹叡，2022-04-06 | 我測試的情況是 到你 blog 首頁隨便點一篇文章都會到 404 那裡 | `404.html`，回覆第一則 |
+| Disqus，404 頁 | Marsen Lin，2022-04-06 | 看起來設定有動到，重新上了一版，瀏覽器可能會有短暫的快取 感謝提醒 | `404.html`，回覆第一則 |
 
-#102 有兩則內容重複，都會跟著轉換；要不要刪由 Marsen 決定。
+404 頁在 Disqus 是一則接一則的回覆，共四層。GitHub 只有兩層，所以後三則都掛在第一則下面，順序不變。
 
 腳本 `tools/migrate-comments/`：
 
-- 預設只列清單。寫入要同時有 `--write` 和 `--export <匯出檔>`，而且 Discussions 已開、三個 issue 已轉換、每則都看過、都對得到文章。少一項就不寫
-- 舊網址去掉日期後，和部署 repo 的檔案清單比對，剛好一筆才搬，不猜
+- 預設只列清單。寫入要同時有 `--write` 和 `--export <匯出檔>`，而且 Discussions 已開、四個 issue 已轉換、每則都看過、都對得到頁面。少一項就不寫
+- 舊網址去掉日期後，和部署 repo 的檔案清單比對，剛好一筆才搬，不猜。404 頁用檔名 `404.html` 對應
 - 每則留言藏 `<!-- disqus:編號 -->`。寫之前先列出分類裡全部的討論、留言和回覆，貼過的跳過。中途失敗就停，重跑會接續。最後重讀一次，確認每則剛好一份
 - 匯出檔裡沒看過的留言標「新的，要人看過」，並擋下寫入
 - 匯出檔的 email、IP、帳號、個人頁不會讀進資料；匯出檔放在專案裡時拒絕執行，檔名樣式也加進 `.gitignore`
@@ -141,6 +145,7 @@ TZ=UTC npx hexo server -p 4429 --config _config.yml,demo.yml
 
 | 本機網址（線上是 `https://blog.marsen.me` 加同樣的路徑） | 應有則數 |
 |---|---|
+| <http://localhost:4429/2021/05/24/2021/book_tdd_by_example/> | 1 |
 | <http://localhost:4429/2022/09/05/2022/golang_di_WIRE_and_Goland_setting/> | 1 |
 | <http://localhost:4429/2023/08/07/2023/websocket/> | 3 |
 | <http://localhost:4429/2025/02/17/2025/ai-breezyvoice/> | 4 |
@@ -148,6 +153,10 @@ TZ=UTC npx hexo server -p 4429 --config _config.yml,demo.yml
 | <http://localhost:4429/2018/10/12/2018/docker_error/> | 1 |
 | <http://localhost:4429/2019/04/12/2019/csproj_content_none/> | 2（第二則是回覆） |
 | <http://localhost:4429/2018/11/25/2018/colorfull_cmder/> | 1 |
+| <http://localhost:4429/2022/01/13/2022/comfortable_zone/> | 1 |
+| <http://localhost:4429/404.html> | 4（後三則是第一則的回覆） |
+
+共 10 頁、19 則。
 
 捲到文章下方，等幾秒讓 giscus 載入。每一則都和試跑清單的原文比對文字、作者、日期。Disqus 搬來的看第一行的作者和日期。
 
@@ -192,7 +201,7 @@ node tools/migrate-comments/index.mjs | head -12
 
 1. 請 Marsen 看過新留言，並重新匯出
 2. 內文有 `$…$`、`:文字:` 或行首四格空白時，GitHub 會改變顯示。先改 `format.mjs` 並補測試
-3. 把留言編號加進 `reviewed.mjs`，同時改 `plan.test.mjs` 寫死的「搬 7 則、不搬 5 則」，跑 `npm test`
+3. 把留言編號加進 `reviewed.mjs`，同時改 `plan.test.mjs` 寫死的「Disqus 12 則」，跑 `npm test`
 4. 用新的匯出檔重做第 3～5 步。搬過的會跳過
 
 ### 退回
@@ -222,11 +231,12 @@ Disqus 的帳號和資料先不刪。
 3. **安裝 giscus App**
    - 打開 <https://github.com/apps/giscus/installations/new>，選 marsen，再選「Only select repositories」，只勾 `marsen.github.io`，按 Install
    - 完成：<https://github.com/settings/installations> 看得到 giscus，點 Configure 只有 `marsen.github.io`
-4. **把三個 issue 轉成 Discussion**（要先做完第 2 步）
-   - 分別打開 [#84](https://github.com/marsen/marsen.github.io/issues/84)、[#102](https://github.com/marsen/marsen.github.io/issues/102)、[#136](https://github.com/marsen/marsen.github.io/issues/136)
+4. **把四個 issue 轉成 Discussion**（要先做完第 2 步）
+   - 分別打開 [#4](https://github.com/marsen/marsen.github.io/issues/4)、[#84](https://github.com/marsen/marsen.github.io/issues/84)、[#102](https://github.com/marsen/marsen.github.io/issues/102)、[#136](https://github.com/marsen/marsen.github.io/issues/136)
    - 右側最下面按「Convert to discussion」，分類選 Announcements，按「I understand, convert this issue to a discussion」
-   - #4 不要轉，它是測試留言。標題不用改，腳本會改
-   - 完成：<https://github.com/marsen/marsen.github.io/discussions/categories/announcements> 看得到這三個討論，留言的作者和日期和原本一樣
+   - #4 現在是已關閉的狀態，不影響搬移。看不到「Convert to discussion」時，先按下方的 Reopen issue 再轉
+   - 標題不用改，腳本會改
+   - 完成：<https://github.com/marsen/marsen.github.io/discussions/categories/announcements> 看得到這四個討論，留言的作者和日期和原本一樣
    - [官方說明](https://docs.github.com/en/discussions/managing-discussions-for-your-community/moderating-discussions#converting-an-issue-to-a-discussion)
 
 做完跟團隊說一聲，並告訴團隊匯出檔的檔名。
@@ -264,7 +274,7 @@ Disqus 的帳號和資料先不刪。
   - 對應：AC-1、AC-3、AC-5
 - [ ] T4：寫入、逐篇核對、填分類 ID（順序第 3～7 步）
   - 影響：`marsen.github.io` 的 Discussions、`_config.yml`
-  - 驗證：腳本最後的核對通過；第 5 步的 7 篇則數和內容都對
+  - 驗證：腳本最後的核對通過；第 5 步的 10 頁則數和內容都對
   - 對應：AC-1、AC-2、AC-3
 - [ ] T5：移除 Disqus（第二個 PR）
   - 影響：見上表
@@ -278,4 +288,4 @@ Disqus 的帳號和資料先不刪。
 
 ## 待釐清
 
-- [ ] #102 重複的那則要不要刪，由 Marsen 決定
+無。#102 重複的那則保留（Marsen 2027-01-01 決定全搬）

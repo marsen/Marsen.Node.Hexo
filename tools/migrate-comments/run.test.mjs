@@ -117,7 +117,7 @@ test('還沒準備好就不寫入', async () => {
     [fakeGithub({ converted: false }), {}, /#9 還沒轉到 Announcements/],
     [fakeGithub(), { posts: [...POSTS, okPost('5', '2018/b')] }, /留言 5 是新的，要人看過/],
     [fakeGithub(), { posts: POSTS.slice(1) }, /來源裡沒有應搬的留言 1/],
-    [fakeGithub(), { posts: [okPost('1', '2018/none'), ...POSTS.slice(1)] }, /留言 1 對不到唯一一篇文章/],
+    [fakeGithub(), { posts: [okPost('1', '2018/none'), ...POSTS.slice(1)] }, /留言 1 對不到唯一一頁/],
     [fakeGithub(), { posts: [okPost('1', '2018/a', { text: '寄到 a@example.com' }), ...POSTS.slice(1)] }, /留言 1 疑似有 email 或 IP/],
   ];
   for (const [github, options, message] of cases) {

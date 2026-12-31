@@ -34,7 +34,7 @@ function disqusSection(comment, hashes, converted) {
     `- 作者：${comment.author}`,
     `- 日期：${taipeiTime(comment.createdAt)}（台北時間）`,
     `- 舊網址：${comment.link}`,
-    `- 線上網址：${comment.url ?? '對不到唯一一篇文章'}`,
+    `- 線上網址：${comment.url ?? '對不到唯一一頁'}`,
   ];
   if (comment.status !== 'skip' && comment.slug) lines.push(`- 討論：\`${comment.slug}\`（${place}）`);
   if (comment.replyTo) lines.push(`- 回覆：${comment.replyTo}`);

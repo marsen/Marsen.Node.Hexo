@@ -6,6 +6,8 @@ test('sha1 和 giscus 的算法一致', () => {
   assert.equal(sha1('2022/golang_di_WIRE_and_Goland_setting'), 'ff374870a37fe47d96dd45a6291b3b40a5fd2790');
   assert.equal(sha1('2023/websocket'), '0e2cb24c1b6e6b7e8f48c0d9fe8d5971ee4f1006');
   assert.equal(sha1('2025/ai-breezyvoice'), '5c872d3d7eb0190a9ca09edbbae21bf2f506ffff');
+  assert.equal(sha1('2021/book_tdd_by_example'), '09da76b844c623be0e50fc70315ba36b7a32ebba');
+  assert.equal(sha1('404.html'), '12bf52c5b60772bbf201ffb05d6bb178c1bf9a28');
 });
 
 test('留言：第一行寫明來源、作者、台北時間，最後藏編號', () => {
