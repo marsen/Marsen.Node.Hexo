@@ -117,7 +117,7 @@ EXPORT=~/Downloads/匯出檔的檔名.xml
 node tools/migrate-comments/index.mjs --export "$EXPORT" > /tmp/dry-run-429.md; open /tmp/dry-run-429.md
 ```
 
-清單的「寫入前還缺什麼」是「沒有」，才給 Marsen 看。
+清單的「寫入前還缺什麼」是「沒有」，才給 Marsen 看。清單有「新的」，照第 7 步的 1～3 處理。
 
 #### 第 4 步：寫入
 
@@ -132,11 +132,12 @@ node tools/migrate-comments/index.mjs --export "$EXPORT" --write
 #### 第 5 步：本機逐篇核對
 
 ```bash
+echo "$CATEGORY_ID"
 printf 'giscus:\n  category_id: %s\n' "$CATEGORY_ID" > demo.yml
 TZ=UTC npx hexo server -p 4429 --config _config.yml,demo.yml
 ```
 
-`demo.yml` 不要提交。用 `TZ=UTC` 啟動，路徑才會和線上相同。按 Ctrl+C 停止。
+第一行要印出 `DIC_` 開頭的值。空白就重跑第 3 步的查詢。`demo.yml` 不要提交。用 `TZ=UTC` 啟動，路徑才會和線上相同。按 Ctrl+C 停止。
 
 | 本機網址（線上是 `https://blog.marsen.me` 加同樣的路徑） | 應有則數 |
 |---|---|
@@ -158,13 +159,28 @@ TZ=UTC npx hexo server -p 4429 --config _config.yml,demo.yml
 
 #### 第 6 步：開啟
 
+先確認分類 ID 還在。空白就重跑第 3 步的查詢，再往下做：
+
 ```bash
-git switch -c chore/429-enable-giscus
+echo "$CATEGORY_ID"
+```
+
+第一個 PR 已合併，開新分支，推送後再開 PR（先還原 hexo 改過的 `package.json`）：
+
+```bash
+git restore package.json && git fetch origin main && git switch -c chore/429-enable-giscus origin/main
 sed -i '' "s/^  category_id:.*/  category_id: $CATEGORY_ID/" _config.yml
 git add _config.yml && git commit -m "chore: 開啟 giscus" && git push -u origin chore/429-enable-giscus
 ```
 
-再開 PR。`git show` 應該只有 `category_id` 一行不同。第一個 PR 還沒合併時，不開新分支，直接提交到 `feat/429-giscus`。
+第一個 PR 還沒合併，直接提交到它的分支：
+
+```bash
+sed -i '' "s/^  category_id:.*/  category_id: $CATEGORY_ID/" _config.yml
+git add _config.yml && git commit -m "chore: 開啟 giscus" && git push origin feat/429-giscus
+```
+
+合併前用 `git show` 檢查：`category_id` 是 `DIC_` 開頭的值，而且只有這一行不同。
 
 #### 第 7 步：移除 Disqus 前再比一次
 
