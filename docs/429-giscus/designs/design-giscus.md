@@ -85,17 +85,109 @@
 ### 順序
 
 1. 合併第一個 PR。任何時候都可以，不用等 Marsen 的步驟，反過來也是
-2. Marsen 做完下面的步驟
-3. 團隊用 API 查分類 ID，用匯出檔試跑，把清單給 Marsen 看
+2. Marsen 做完「給 Marsen 的步驟」
+3. 團隊查分類 ID，用匯出檔試跑，把清單給 Marsen 看
 4. Marsen 說可以，團隊才執行寫入
-5. 本機填分類 ID，用 `TZ=UTC` 啟動，逐篇核對留言有沒有出現
+5. 本機逐篇核對
 6. 分類 ID 填進 `_config.yml` 並合併。giscus 和 Disqus 同時顯示。Marsen 用 GitHub 帳號留一則測試
-7. 重新匯出 Disqus，再比一次留言編號。有新的就看過、加進 `reviewed.mjs`、重跑
+7. 再比一次 Disqus 留言編號，有新的就補搬
 8. 合併第二個 PR
 
-第 5 步要特別看：giscus 作者在 2026-10-14 公告，[GitHub 的搜尋索引有問題](https://github.com/giscus/giscus/discussions/1733)，giscus 可能找不到已經存在的討論，讀者一留言就會多開一個。沒出現時，照公告的方法把那個討論關閉再重開，讓 GitHub 重新索引。全部都出現才做第 6 步。
+#### 準備
 
-退回：清空 `category_id` 再部署。Disqus 的帳號和資料先不刪。
+指令都在 `/tmp` 另開的一份執行，不動主工作目錄（hexo 會改 `package.json`）。需要 `gh auth status` 顯示已登入。第一個 PR 合併後，拿掉 `-b feat/429-giscus`。
+
+```bash
+git clone -b feat/429-giscus https://github.com/marsen/Marsen.Node.Hexo.git /tmp/blog-429
+cd /tmp/blog-429 && npm ci
+```
+
+以下都在這個資料夾、同一個終端機執行。全部做完後用 `rm -rf /tmp/blog-429` 清掉。
+
+#### 第 3 步：查分類 ID、試跑
+
+```bash
+CATEGORY_ID=$(gh api graphql -f query='{repository(owner:"marsen",name:"marsen.github.io"){discussionCategories(first:100){nodes{id name}}}}' --jq '.data.repository.discussionCategories.nodes[]|select(.name=="Announcements")|.id'); echo "$CATEGORY_ID"
+```
+
+印出 `DIC_` 開頭的一串就對了。空白代表 Discussions 還沒開。
+
+```bash
+EXPORT=~/Downloads/匯出檔的檔名.xml
+node tools/migrate-comments/index.mjs --export "$EXPORT" > /tmp/dry-run-429.md; open /tmp/dry-run-429.md
+```
+
+清單的「寫入前還缺什麼」是「沒有」，才給 Marsen 看。
+
+#### 第 4 步：寫入
+
+**只有 Marsen 看過清單、說可以之後才能跑。**
+
+```bash
+node tools/migrate-comments/index.mjs --export "$EXPORT" --write
+```
+
+最後一行是「核對完成」就對了。中途失敗時，看完錯誤再跑同一行，會從沒完成的地方接續。
+
+#### 第 5 步：本機逐篇核對
+
+```bash
+printf 'giscus:\n  category_id: %s\n' "$CATEGORY_ID" > demo.yml
+TZ=UTC npx hexo server -p 4429 --config _config.yml,demo.yml
+```
+
+`demo.yml` 不要提交。用 `TZ=UTC` 啟動，路徑才會和線上相同。按 Ctrl+C 停止。
+
+| 本機網址（線上是 `https://blog.marsen.me` 加同樣的路徑） | 應有則數 |
+|---|---|
+| <http://localhost:4429/2022/09/05/2022/golang_di_WIRE_and_Goland_setting/> | 1 |
+| <http://localhost:4429/2023/08/07/2023/websocket/> | 3 |
+| <http://localhost:4429/2025/02/17/2025/ai-breezyvoice/> | 4 |
+| <http://localhost:4429/2018/01/03/2018/coding_standard_and_coding_style_and_principle/> | 1 |
+| <http://localhost:4429/2018/10/12/2018/docker_error/> | 1 |
+| <http://localhost:4429/2019/04/12/2019/csproj_content_none/> | 2（第二則是回覆） |
+| <http://localhost:4429/2018/11/25/2018/colorfull_cmder/> | 1 |
+
+捲到文章下方，等幾秒讓 giscus 載入。每一則都和試跑清單的原文比對文字、作者、日期。Disqus 搬來的看第一行的作者和日期。
+
+留言沒出現時：
+
+1. 到 [Announcements](https://github.com/marsen/marsen.github.io/discussions/categories/announcements) 看討論在不在。不在就重跑第 4 步的指令
+2. 討論在，但 giscus 沒顯示：是 [GitHub 的搜尋索引問題](https://github.com/giscus/giscus/discussions/1733)。照 giscus 作者的方法，把那個討論關閉再重開，過幾分鐘重新整理
+3. 還是沒有就停在這裡，不做第 6 步。這時候開啟，讀者一留言就會多開一個討論
+
+#### 第 6 步：開啟
+
+```bash
+git switch -c chore/429-enable-giscus
+sed -i '' "s/^  category_id:.*/  category_id: $CATEGORY_ID/" _config.yml
+git add _config.yml && git commit -m "chore: 開啟 giscus" && git push -u origin chore/429-enable-giscus
+```
+
+再開 PR。`git show` 應該只有 `category_id` 一行不同。第一個 PR 還沒合併時，不開新分支，直接提交到 `feat/429-giscus`。
+
+#### 第 7 步：移除 Disqus 前再比一次
+
+```bash
+node tools/migrate-comments/index.mjs | head -12
+```
+
+這行讀公開的 Disqus，不用匯出檔。「新的 0」就可以做第 8 步。不是 0 時：
+
+1. 請 Marsen 看過新留言，並重新匯出
+2. 內文有 `$…$`、`:文字:` 或行首四格空白時，GitHub 會改變顯示。先改 `format.mjs` 並補測試
+3. 把留言編號加進 `reviewed.mjs`，同時改 `plan.test.mjs` 寫死的「搬 7 則、不搬 5 則」，跑 `npm test`
+4. 用新的匯出檔重做第 3～5 步。搬過的會跳過
+
+### 退回
+
+| 時間點 | 怎麼做 |
+|---|---|
+| 第二個 PR 合併前 | 清空 `category_id` 再部署，Disqus 還在 |
+| 第二個 PR 合併後 | 先還原第二個 PR，再清空 `category_id`。只清空的話，網站會沒有留言區 |
+| 寫錯的留言 | 在 GitHub 網頁手動刪除，腳本沒有刪除功能 |
+
+Disqus 的帳號和資料先不刪。
 
 ### 給 Marsen 的步驟
 
@@ -108,6 +200,7 @@
    - [官方說明](https://help.disqus.com/en/articles/1717164-comments-export)：Admin → Community → Export。連結打不開時從這裡進去
 2. **開啟 Discussions**
    - 打開 <https://github.com/marsen/marsen.github.io/settings>，往下到 Features，勾選 Discussions
+   - 出現「Set up discussions」和歡迎文的編輯畫面時，直接按 Start discussion 即可，不影響搬移
    - 完成：<https://github.com/marsen/marsen.github.io/discussions> 打得開，左邊分類有 Announcements
    - [官方說明](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/enabling-or-disabling-github-discussions-for-a-repository)
 3. **安裝 giscus App**
@@ -117,10 +210,17 @@
    - 分別打開 [#84](https://github.com/marsen/marsen.github.io/issues/84)、[#102](https://github.com/marsen/marsen.github.io/issues/102)、[#136](https://github.com/marsen/marsen.github.io/issues/136)
    - 右側最下面按「Convert to discussion」，分類選 Announcements，按「I understand, convert this issue to a discussion」
    - #4 不要轉，它是測試留言。標題不用改，腳本會改
-   - 完成：<https://github.com/marsen/marsen.github.io/discussions/categories/announcements> 有三個討論，留言的作者和日期和原本一樣
+   - 完成：<https://github.com/marsen/marsen.github.io/discussions/categories/announcements> 看得到這三個討論，留言的作者和日期和原本一樣
    - [官方說明](https://docs.github.com/en/discussions/managing-discussions-for-your-community/moderating-discussions#converting-an-issue-to-a-discussion)
 
 做完跟團隊說一聲，並告訴團隊匯出檔的檔名。
+
+**之後還要做**：
+
+- 看搬移清單，沒問題就回「可以」。團隊收到才會寫入
+- 合併 PR：這個 PR、開啟 giscus 的 PR、移除 Disqus 的 PR
+- giscus 開啟後，用 GitHub 帳號在一篇文章留一則測試留言。確認看得到就可以刪掉
+- 移除 Disqus 前如果有新的 Disqus 留言，再匯出一次。沒有就不用
 
 ### 第二個 PR：移除 Disqus
 
@@ -130,7 +230,7 @@
 | `themes/landscape/layout/_partial/after-footer.ejs` | 刪除引用 disqus 的那行 |
 | `themes/landscape/layout/_partial/article.ejs` | 刪除 `<section id="comments">` 整段；「留言」連結的條件改看 giscus，連到 `#giscus-comments` |
 | `_config.yml` | 刪除 `disqus_shortname` |
-| `tools/migrate-comments/`、`package.json`、`package-lock.json` | 刪除腳本、`test` script 和 `htmlparser2` |
+| `tools/migrate-comments/`、`package.json`、`package-lock.json` | 刪除腳本和 `htmlparser2`。`test` script 要留著，換成不做事的指令（憲章規定每個專案都要有） |
 
 ## 任務
 
@@ -148,7 +248,7 @@
   - 對應：AC-1、AC-3、AC-5
 - [ ] T4：寫入、逐篇核對、填分類 ID（順序第 3～7 步）
   - 影響：`marsen.github.io` 的 Discussions、`_config.yml`
-  - 驗證：腳本最後的核對通過；7 篇文章的 giscus 都看得到留言
+  - 驗證：腳本最後的核對通過；第 5 步的 7 篇則數和內容都對
   - 對應：AC-1、AC-2、AC-3
 - [ ] T5：移除 Disqus（第二個 PR）
   - 影響：見上表
