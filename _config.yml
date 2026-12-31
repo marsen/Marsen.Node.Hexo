@@ -87,8 +87,6 @@ deploy:
 
 # Disqus Comments
 disqus_shortname: marsenlin
-# LikeCoind
-likecoin_id: marsenlin
 # Git Talk
 gitalk: 
   enable: true
