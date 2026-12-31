@@ -35,11 +35,8 @@
   <% } %>
 </article>
 
-<% if (!index && post.comments && (config.disqus_shortname || config.likecoin_id ||config.gitalk.enable)){ %>
+<% if (!index && post.comments && (config.disqus_shortname || config.likecoin_id)){ %>
 <section id="comments">
-  <% if (config.gitalk.enable){ %>
-    <%- partial('gitalk') %>
-  <% } %>
   <% if (config.likecoin_id){ %>
     <%- partial('likecoin') %>
   <% } %>
