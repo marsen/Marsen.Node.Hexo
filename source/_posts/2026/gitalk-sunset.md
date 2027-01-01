@@ -1,5 +1,5 @@
 ---
-title: "[工具筆記] Gitalk 1.x 不建議再用，Hexo 站長怎麼收尾"
+title: "[實作筆記] 留言系統汰換 --- 用 Giscus 取代 Gitalk 與 Disqus"
 date: 2026/12/31 17:56:18
 tags:
   - 工具筆記
