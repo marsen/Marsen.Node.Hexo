@@ -1,0 +1,13 @@
+<%# 用不含日期的檔名對應文章：線上和本機時區不同，網址日期可能差一天 %>
+<script src="https://giscus.app/client.js"
+  data-repo="marsen/marsen.github.io"
+  data-repo-id="MDEwOlJlcG9zaXRvcnk1OTY4NDg2Mw=="
+  data-category="Announcements"
+  data-category-id="DIC_kwDOA463_84DO4Wa"
+  data-mapping="specific"
+  data-term="<%= post.slug || post.path.replace(/^\//, '') %>"
+  data-strict="1"
+  data-theme="light"
+  data-lang="zh-TW"
+  crossorigin="anonymous"
+  async></script>
