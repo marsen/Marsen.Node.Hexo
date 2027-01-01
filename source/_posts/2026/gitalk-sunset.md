@@ -7,17 +7,21 @@ tags:
 
 ## 前情提要
 
-這個部落格用 Gitalk 當留言板好幾年了，最近才發現它把 OAuth App 的密鑰（`clientSecret`）放在每一篇文章的網頁裡。
+這個部落格用 Gitalk 當留言板好幾年了，最近 AI 工具提醒，
 
-不是我設定錯，Gitalk 1.x 就是這樣設計的。
+才發現它設計上會把 OAuth App 的密鑰（`clientSecret`）放在每一篇文章的網頁裡。
 
-先說結論：**還在用 Gitalk 1.x，建議拿掉，並且刪除它用的 OAuth App。只換一組新密鑰沒有用。**
+密鑰外露不會讓人直接登入你的帳號，但 Gitalk 登入時會要求讀寫你所有公開 repo 的權限。
+
+這份權限一旦落到別人手上，被改的就不只是留言，還可能是你的程式碼。
+
+**還在用 Gitalk 1.x 的人，建議拿掉，並且刪除它用的 OAuth App。只換一組新密鑰沒有用。**
 
 如果你只是用 GitHub 帳號在別人的 Gitalk 留過言，可以直接跳到〈留過言的人〉。
 
 ## 問題在哪
 
-我看的是 npm 上 `gitalk` 套件最新版 1.8.0 的原始碼：
+我請 AI 檢查了 npm 上 `gitalk` 套件最新版 1.8.0 的原始碼：
 
 | 項目 | 1.8.0 的做法 | 影響 |
 | --- | --- | --- |
@@ -30,16 +34,17 @@ tags:
 
 [GitHub 的文件](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/best-practices-for-creating-an-oauth-app)要求盡可能安全地存放密鑰，也承認純前端的 App 藏不住，建議搭配 PKCE 補強。Gitalk 1.x 沒有用 PKCE，還把換 token 的請求交給第三方代理。
 
-## 有多嚴重
-
-不用恐慌，但要處理。
+## 影響範圍
 
 - **只看文章、沒登入過的人**：不受影響
+
 - **登入過 Gitalk 的人**：密鑰外露，不等於帳號被盜。光有密鑰不能登入別人的帳號，還要拿到那個人的 token 或登入授權碼
 
 問題是密鑰本來是一道防線，現在這道防線不存在了。加上 `public_repo` 的權限不小，token 一旦外流，影響的不只是留言。
 
-我沒有查到、也沒有去查證實際的受害案例，這篇談的是設計上的風險。
+我沒有去查證實際的受害案例，這篇談的是設計上的風險。
+
+有風險所以要處理。
 
 ## 為什麼換密鑰沒有用
 
@@ -56,16 +61,14 @@ tags:
 官方在 [1.8.1 的發佈說明](https://github.com/gitalk/gitalk/releases/tag/v1.8.1)寫明，這是 1.x 的最後一版，之後不再修 bug，也不再有安全更新，請大家改用 2.x。
 
 - npm 上的 `gitalk` 停在 1.8.0，2022-08-21 發佈
-- GitHub 上有 1.8.1（2026-10-16），我看了原始碼，密鑰、權限、代理的做法都沒變，而且這一版沒有發到 npm
+- GitHub 上有 1.8.1（2026-10-16），我請 AI 檢查了原始碼，密鑰、權限、代理的做法都沒變，而且這一版沒有發到 npm
 - 2.0 還在 beta（2.0.0-beta.2，2026-10-18），換了套件名稱叫 `@aifire/gitalk`。照[官方說明](https://github.com/gitalk/gitalk)，密鑰改放在你自己部署的代理，不再進網頁
 
 也就是說，1.x 的這個問題等不到更新了。想留在 Gitalk 要改用 2.0，並且重新建 GitHub App、自己部署代理。我沒有實際試過 2.0。
 
-## 站長的收尾步驟
+## 刪除 Gitalk
 
-### 1. 撤銷自己的授權
-
-站長自己多半也登入過，先處理自己的帳號：
+### 撤銷自己的授權
 
 ```text
 GitHub → Settings → Applications → Authorized OAuth Apps
@@ -73,7 +76,7 @@ GitHub → Settings → Applications → Authorized OAuth Apps
 
 找到 Gitalk 用的那個 App，點右邊的「⋯」→ Revoke。
 
-### 2. 網站移除 Gitalk，重新部署
+### 移除 Gitalk，重新部署
 
 Hexo 通常要改這幾個地方，實際檔名看你的主題：
 
@@ -90,9 +93,9 @@ grep -rliE 'client_?secret' public
 
 不同主題的寫法不一樣，有的是 `clientSecret`，有的是 `client_secret`（例如 NexT），所以兩種都找。
 
-第二個指令沒有列出任何檔案就對了。如果有文章或列表頁的內文剛好提到這個詞（像這一篇），也會被列出來，打開確認一下就好。
+第二個指令沒有列出任何檔案就對了。
 
-### 3. 刪除整個 OAuth App
+### 刪除整個 OAuth App
 
 這一步最重要。網站移除之後，git 歷史、網頁快取裡都還可能留著舊密鑰，刪掉 App 才能讓它作廢。
 
@@ -101,9 +104,13 @@ GitHub → Settings → Developer settings → OAuth Apps → 選 Gitalk 用的 
 → Advanced → Delete application → Delete this OAuth Application
 ```
 
-刪之前先看一下 callback URL，確認沒有別的網站共用同一個 App。刪掉之後，[其他人對這個 App 的授權也會一起撤銷](https://docs.github.com/en/apps/creating-github-apps/about-creating-github-apps/migrating-oauth-apps-to-github-apps#7-delete-your-old-oauth-app)。
+刪之前先看一下 callback URL，確認沒有別的網站共用同一個 App。
 
-不想刪 App 的話，也可以產生一組新密鑰、刪掉舊的，再按「Revoke all user tokens」撤銷所有授權。前提是網站已經移除 Gitalk，而且新密鑰不要放到任何地方。
+刪掉之後，[其他人對這個 App 的授權也會一起撤銷](https://docs.github.com/en/apps/creating-github-apps/about-creating-github-apps/migrating-oauth-apps-to-github-apps#7-delete-your-old-oauth-app)。
+
+不想刪 App 的話，也可以產生一組新密鑰、刪掉舊的，再按「Revoke all user tokens」撤銷所有授權。
+
+前提是網站已經移除 Gitalk，而且新密鑰不要放到任何地方，這樣才不會又外流。
 
 順序想反過來也可以：先刪 App，密鑰更快作廢，代價是新版部署前，文章頁的 Gitalk 區塊會壞掉。
 
@@ -138,9 +145,11 @@ GitHub → Settings → Developer settings → OAuth Apps → 選 Gitalk 用的 
 
 這個部落格的讀者大多是工程師，用 GitHub 帳號留言很自然。giscus 不用在網頁放密鑰，也沒有廣告。
 
-舊留言其實不多：Gitalk 累積了 133 個 issue，只有 7 則留言，其中 5 則還是我自己留的；Disqus 有 12 則。總共 19 則，直接用我的帳號重新貼到 Discussions，第一行註明原作者和日期。
+舊留言其實不多：Gitalk 累積了 133 個 issue，只有 7 則留言，其中 5 則還是我自己留的；Disqus 有 12 則。
 
-這樣做的代價是，發文者都會變成我。如果很在意保留原作者，Gitalk 的部分可以改用 issue 轉 discussion。數量這麼少，我覺得不值得。
+Gitalk 的 7 則，用 GitHub 內建的「Convert to discussion」把 issue 轉成 discussion，原作者和發文時間都會保留。
+
+Disqus 的 12 則不在 GitHub 上，只能用我的帳號重新貼，第一行註明原作者和日期。代價是發文者都會變成我。
 
 目前進度：
 
@@ -156,5 +165,7 @@ GitHub → Settings → Developer settings → OAuth Apps → 選 Gitalk 用的 
 - 要換的話，優先看 giscus
 
 這次學到的是：純前端的套件跟你要 secret 的時候，就該停下來想一下，這個 secret 最後會出現在哪裡。
+
+善用 AI 工具定期檢查網站的風險與漏洞。
 
 (fin)
