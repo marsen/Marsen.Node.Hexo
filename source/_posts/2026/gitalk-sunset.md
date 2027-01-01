@@ -103,6 +103,8 @@ GitHub → Settings → Developer settings → OAuth Apps → 選 Gitalk 用的 
 
 刪之前先看一下 callback URL，確認沒有別的網站共用同一個 App。刪掉之後，[其他人對這個 App 的授權也會一起撤銷](https://docs.github.com/en/apps/creating-github-apps/about-creating-github-apps/migrating-oauth-apps-to-github-apps#7-delete-your-old-oauth-app)。
 
+不想刪 App 的話，也可以產生一組新密鑰、刪掉舊的，再按「Revoke all user tokens」撤銷所有授權。前提是網站已經移除 Gitalk，而且新密鑰不要放到任何地方。
+
 順序想反過來也可以：先刪 App，密鑰更快作廢，代價是新版部署前，文章頁的 Gitalk 區塊會壞掉。
 
 ## 留過言的人
@@ -132,21 +134,26 @@ GitHub → Settings → Developer settings → OAuth Apps → 選 Gitalk 用的 
 
 ## 我的決定
 
-我先不換 giscus，**只留 Disqus**。
+我換成了 **giscus**，Gitalk 和 Disqus 都拿掉。
 
-原因很簡單：這個部落格多年累積了 133 個 Gitalk issue，總共只有 7 則留言，其中 5 則還是我自己留的。為了 7 則留言再接一套新服務，不划算。舊留言就留在原本的 issue，不搬。
+這個部落格的讀者大多是工程師，用 GitHub 帳號留言很自然。giscus 不用在網頁放密鑰，也沒有廣告。
+
+舊留言其實不多：Gitalk 累積了 133 個 issue，只有 7 則留言，其中 5 則還是我自己留的；Disqus 有 12 則。總共 19 則，直接用我的帳號重新貼到 Discussions，第一行註明原作者和日期。
+
+這樣做的代價是，發文者都會變成我。如果很在意保留原作者，Gitalk 的部分可以改用 issue 轉 discussion。數量這麼少，我覺得不值得。
 
 目前進度：
 
-- TODO：移除 Gitalk 的改動合併、部署後，補上結果
-- TODO：OAuth App 刪除後，補上日期和實際看到的影響
+- Gitalk 已經從網站移除
+- 外露的舊密鑰已經作廢，其他人的授權也都撤銷了
+- giscus 已經上線，19 則舊留言都搬過去了
 
 ## 小結
 
 - Gitalk 1.x 會把 `clientSecret` 放進網頁，這是設計問題，換密鑰解決不了
 - 站長：撤銷自己的授權 → 移除 Gitalk 並部署 → 刪除 OAuth App
 - 留過言的人：到 Authorized OAuth Apps 撤銷授權就好
-- 要換的話，優先看 giscus。留言很少的話，少一套服務也是選項
+- 要換的話，優先看 giscus
 
 這次學到的是：純前端的套件跟你要 secret 的時候，就該停下來想一下，這個 secret 最後會出現在哪裡。
 
