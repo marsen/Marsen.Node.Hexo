@@ -16,3 +16,9 @@ if grep -q 'Process failed:' "$log"; then
   grep 'Process failed:' "$log" >&2
   exit 1
 fi
+
+# 建置輸出不可以有 OAuth 密鑰，也不可以再載入 Gitalk。只印檔名，不把密鑰印到 CI 紀錄
+if grep -rlEi --include='*.html' "clientSecret['\"]?[[:space:]]*[:=][[:space:]]*['\"]?[0-9a-f]{40}|<script[^>]*gitalk" public >&2; then
+  echo "建置失敗：以上網頁含有 clientSecret 或載入 Gitalk" >&2
+  exit 1
+fi
