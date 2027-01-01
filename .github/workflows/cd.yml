@@ -14,6 +14,11 @@ on:
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
 
+# 排隊部署：同時跑會讓舊版最後推上去，蓋掉新版。正在推送的不取消，避免中斷在一半。
+concurrency:
+  group: cd-main
+  cancel-in-progress: false
+
 # A workflow run is made up of one or more jobs that can run sequentially or in parallel
 jobs:
   build:
@@ -23,6 +28,8 @@ jobs:
     - name: Checkout
       uses: actions/checkout@v1
       with:
+        # 排隊不保證順序，所以固定取 main 最新版，不用觸發當下的 commit。v1 要寫完整路徑。
+        ref: refs/heads/main
         submodules: true # Checkout private submodules(themes or something else).
     
     # Caching dependencies to speed up workflows. (GitHub will remove any cache entries that have not been accessed in over 7 days.)
