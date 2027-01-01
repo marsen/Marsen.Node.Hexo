@@ -85,9 +85,6 @@ deploy:
   repository: git@github.com:marsen/marsen.github.io.git
   branche: master
 
-# Disqus Comments
-disqus_shortname: marsenlin
-
 codepen:
   userId: "thisismygithub"
   theme: "33713"
