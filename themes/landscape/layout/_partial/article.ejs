@@ -33,6 +33,9 @@
   <% if (!index){ %>
     <%- partial('post/nav') %>
   <% } %>
+  <% if (!index && is_post()){ %>
+    <%- partial('article-ad') %>
+  <% } %>
 </article>
 
 <% if (!index && post.comments){ %>
