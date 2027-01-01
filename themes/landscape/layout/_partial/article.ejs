@@ -34,12 +34,10 @@
     <%- partial('post/nav') %>
   <% } %>
 </article>
-<%_ if (!index && post.comments && config.giscus && config.giscus.category_id){ -%>
-<%- partial('giscus') %>
-<%_ } -%>
 
 <% if (!index && post.comments && config.disqus_shortname){ %>
 <section id="comments">
+  <%- partial('giscus') %>
   <div id="disqus_thread">
     <noscript>Please enable JavaScript to view the <a href="//disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
   </div>
